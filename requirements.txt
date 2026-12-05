@@ -1,0 +1,17 @@
+langgraph
+langgraph-checkpoint-sqlite
+langchain
+langchain-core
+langchain-community
+langchain-groq
+langchain-text-splitters
+langchain-mcp-adapters
+mcp
+python-dotenv
+streamlit
+ddgs
+duckduckgo-search
+yfinance
+faiss-cpu
+fastembed
+pypdf

@@ -1,0 +1,45 @@
+LangGraph Study Notes
+
+1. What is LangGraph?
+LangGraph is a library for building stateful, multi-step LLM applications as graphs.
+Nodes are Python functions that read the current state and return updates. Edges decide
+which node runs next. Conditional edges choose the next node based on the state, which
+makes branching and looping possible.
+
+2. State and reducers
+The state is usually a TypedDict. Each key can have a reducer that says how updates are
+combined. The add_messages reducer appends new chat messages instead of overwriting the
+list, and operator.add concatenates lists returned by parallel nodes.
+
+3. Checkpointers and persistence
+A checkpointer saves a snapshot of the state after every step (a "super-step"). Snapshots
+are grouped by a thread_id, so each conversation keeps its own memory. InMemorySaver keeps
+checkpoints in RAM, while SqliteSaver stores them in a SQLite file so they survive restarts.
+Checkpointers are useful because they enable short-term memory for chatbots, fault
+tolerance (a crashed run can resume from the last successful step), time travel
+(replaying or forking from an older checkpoint), and human-in-the-loop pauses.
+
+4. Tools
+An LLM can be bound to tools with bind_tools. When the model asks for a tool, the ToolNode
+executes it and the result is sent back to the model. tools_condition routes to the tools
+node when the last message contains tool calls, and to the end of the graph otherwise.
+
+5. Human-in-the-loop
+Calling interrupt() inside a node pauses the graph and returns a payload to the caller.
+The graph is resumed later with Command(resume=value), and interrupt() returns that value.
+This is commonly used to ask a person to approve risky actions such as placing an order.
+
+6. Retrieval-Augmented Generation (RAG)
+RAG improves answers by retrieving relevant chunks from documents. Documents are split into
+overlapping chunks, converted into embeddings, and stored in a vector store such as FAISS.
+At question time the most similar chunks are retrieved and given to the LLM as context.
+
+7. Subgraphs
+A compiled graph can be used as a node in another graph. If the subgraph shares state keys
+with the parent it can be added directly; otherwise a wrapper node maps the parent state to
+the subgraph's input and maps the output back.
+
+8. MCP
+The Model Context Protocol (MCP) is a standard way to expose tools from a server. The
+langchain-mcp-adapters package loads MCP tools so a LangGraph agent can call them like any
+other LangChain tool.

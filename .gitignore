@@ -1,0 +1,18 @@
+# secrets
+.env
+.streamlit/secrets.toml
+
+# python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# runtime data
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+faiss_index/
+.fastembed_cache/
+local_cache/
